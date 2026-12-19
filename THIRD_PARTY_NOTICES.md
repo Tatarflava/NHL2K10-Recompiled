@@ -46,3 +46,9 @@ patches/ps3_look.patch modifies src/gpu/xenos/d3d12/command_processor.cpp and sr
 https://github.com/xenia-project/xenia
 
 Parts of the ReXGlue SDK are derived from Xenia. The SDK license text above carries its copyright notice.
+
+## NHL 2K8 Recompiled (GPL-3.0)
+
+https://github.com/anishchandra24/NHL2K8-Recompiled
+
+The setup program in `installer/` (Installer.cs, Uninstaller.cs, build-installer.ps1) is based on the setup program of NHL 2K8 Recompiled by anishchandra24, which is released under the GNU General Public License v3.0, the same license as this project. It was adapted for NHL 2K10: the gamertag, firewall, legend names and roster import parts were removed, and the uninstaller moves the saves (which NHL 2K10 Recompiled keeps in `dist\user`) to the Documents folder instead of deleting them, unless asked to.

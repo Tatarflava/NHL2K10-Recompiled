@@ -27,3 +27,6 @@ Thumbs.db
 # local build folders (SDK copy and output)
 /.local/
 /dist/
+
+# installer build output (the setup program is published on the Releases page)
+/installer/out/

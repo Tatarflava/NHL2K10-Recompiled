@@ -62,6 +62,22 @@ This is a fast PC, so these are not real minimum requirements. You need Windows 
 
 ## Setup
 
+### Easy install (setup program)
+
+1. Download `NHL2K10-Recompiled-Setup.exe` from the [Releases page](https://github.com/Tatarflava/NHL2K10-Recompiled/releases).
+2. Run it. Windows may show "Windows protected your PC" because the program is not code-signed. Click "More info", then "Run anyway". You can check your download against the SHA-256 fingerprint in the release notes. On Windows 11, Smart App Control may block it outright; if you would rather keep Smart App Control on, use the manual install below.
+3. Click "Browse..." next to "Your game folder" and choose the folder that contains `default.xex`. Keep the suggested install folder or choose another short path. Then click "Install".
+4. Wait. If Git or Visual Studio 2022 are missing, the program installs them with Windows' package installer (Windows asks for permission), then downloads the project and builds the game. Allow 10 to 30 minutes, plus the downloads and any Visual Studio install.
+5. When it says it is done, click "Play", or use the "NHL 2K10 Recompiled" shortcut on your desktop. Tick "Use the PS3 look" before clicking Play to start with the PS3 look.
+
+If your antivirus flags the setup program: a new, unsigned program that starts PowerShell, Git and Windows' package installer can be flagged by machine-learning detections (NHL 2K8 Recompiled's setup program, which this one is based on, was). Its complete source code is in the `installer` folder of this repository, and `installer\build-installer.ps1` builds it with the C# compiler that comes with Windows. If you would rather not run it, use the manual install below, which does not use the setup program at all.
+
+To remove it, use Settings, Apps, "NHL 2K10 Recompiled" (or the "Uninstall" button in the setup program). Uninstalling never touches your game files. It asks whether to delete your saves or move them to your Documents folder.
+
+The setup program has been tested on the developer's PC with Git and Visual Studio already installed. The automatic installation of Git and Visual Studio comes from NHL 2K8 Recompiled's setup program, where it worked for an outside tester, but it has not been tested with this project yet.
+
+### Manual install
+
 1. Install the tools listed above.
 2. Download this project into a short folder path (long paths can break the build). Open a command prompt and run:
 
@@ -82,7 +98,7 @@ Notes:
 
 ### Updating
 
-Run `git pull` in the project folder, then `setup.bat`. Your saves in `dist\user` are not touched.
+Run `NHL2K10-Recompiled-Setup.exe` again and choose the same install folder: it downloads the latest version of the project and rebuilds the game. With a manual install, run `git pull` in the project folder, then `setup.bat`. Your saves in `dist\user` are not touched.
 
 ## Picture: Xbox 360 look and PS3 look
 
@@ -127,7 +143,7 @@ This project was developed with Claude Code, an AI coding tool by Anthropic, wor
 - 2K Sports, Visual Concepts and Kush Games for the original game
 - The ReXGlue SDK by Tom Clay and contributors
 - The Xenia project (Ben Vanik and contributors), whose work the SDK's graphics code builds on
-- NHL 2K8 Recompiled by anishchandra24, whose project showed the way for this one
+- NHL 2K8 Recompiled by anishchandra24, whose project showed the way for this one; the setup program in `installer` is based on its setup program (GPL-3.0)
 - Claude (Anthropic): AI coding tool used to write code, patches and diagnostics (see "How this was made")
 
 ## License
