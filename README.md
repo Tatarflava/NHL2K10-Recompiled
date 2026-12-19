@@ -4,7 +4,7 @@ A native Windows port of 2K Sports NHL 2K10 for the Xbox 360, made with static r
 
 > Unofficial fan project. Not affiliated with or endorsed by Take-Two Interactive, 2K Sports, Visual Concepts, Kush Games, the NHL or the NHLPA. All trademarks belong to their owners. This repository contains no game files and no game code. You need your own legally obtained copy of the game. Requests for or links to game files will be removed.
 
-> **Work in progress.** There is no setup script yet. This repository is not ready for players.
+> **Work in progress.** Setup works on the developer's PC and has been tested from a fresh copy of this repository, but nobody else has tried it yet. Expect rough edges.
 
 ## What this is
 
@@ -26,9 +26,23 @@ Tested on one PC:
 - Visual Studio 2022 with "Desktop development with C++", "C++ Clang Compiler for Windows" and "C++ CMake tools for Windows"
 - Git for Windows
 
+## Setup
+
+1. Download or clone this repository to a short path, for example `C:\NHL2K10`.
+2. Run `setup.bat`, or from a command prompt: `setup.bat -GameDataRoot "D:\path\to\your\extracted\game"`.
+   Setup remembers the game folder, so later runs need no arguments.
+3. Setup checks your PC and the game files, downloads the ReXGlue SDK v0.15.0 with its libraries, applies the patch from `patches\`, translates `default.xex` into C++ code and builds everything. The first run takes about 10 to 30 minutes, depending on your PC and internet connection. On the developer's PC it took 7 minutes.
+4. Start the game with the desktop shortcut "NHL 2K10 Recompiled" or `dist\Launch NHL 2K10.bat`. `dist\Launch NHL 2K10 (PS3 look).bat` starts it with the PS3 look.
+
+Options: `-Rebuild` builds everything again from scratch, `-ValidateOnly` only runs the checks, `-NoShortcut` skips the desktop shortcut, `-Jobs N` sets the number of parallel compile jobs (default: based on your RAM).
+
+Setup never changes your game folder. It links it into the project as `assets` and only reads from it. Logs are in `.local\logs`.
+
+Controls: an Xbox controller works. On the keyboard: Enter = Start, Space = A, Backspace = B, L = X, P = Y, WASD = move, arrow keys = pro stick, Q/E = triggers. F4 opens the settings overlay.
+
 ## Picture: Xbox 360 look and PS3 look
 
-By default the game looks as it does on the Xbox 360, including the game's own gamma table with slightly lifted blacks. With `patches/ps3_look.patch` applied to the SDK, the setting `gpu.d3d12.ps3_look` replaces that table with a curve fitted to the PS3 version: true black and slightly brighter mid tones. Switch it on with `--gpu.d3d12.ps3_look=true` on the command line, or in `nhl2k10.toml`:
+By default the game looks as it does on the Xbox 360, including the game's own gamma table with slightly lifted blacks. Setup applies `patches/ps3_look.patch` to the SDK, which adds the setting `gpu.d3d12.ps3_look`: it replaces that table with a curve fitted to the PS3 version: true black and slightly brighter mid tones. Switch it on with `--gpu.d3d12.ps3_look=true` on the command line, or in `nhl2k10.toml`:
 
 ```toml
 [gpu.d3d12]
