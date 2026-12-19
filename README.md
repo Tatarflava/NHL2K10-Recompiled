@@ -32,11 +32,11 @@ Details, requirements and the manual route are under [Installing](#installing).
 
 From the running port at 1920x1080.
 
-![Title screen](docs/screenshots/01-title-screen.png)
+![Title screen](docs/screenshots/title.png)
 
-![Main menu](docs/screenshots/02-main-menu.png)
+![Main menu](docs/screenshots/main-menu.png)
 
-![In game](docs/screenshots/03-in-game.png)
+![In game](docs/screenshots/in-game.png)
 
 ## Known issues
 
