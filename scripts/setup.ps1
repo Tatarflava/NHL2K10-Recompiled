@@ -29,6 +29,13 @@ $PatchTarget = "src\gpu\xenos\d3d12\command_processor.cpp"
 $failed = $false
 $sw = [Diagnostics.Stopwatch]::StartNew()
 
+# SHA-256 of a file (without Get-FileHash, which is missing when Windows PowerShell is started from PowerShell 7)
+function Get-Sha256($path) {
+    $fs = [IO.File]::OpenRead((Resolve-Path -LiteralPath $path).Path)
+    try { return ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($fs))).Replace("-", "") }
+    finally { $fs.Dispose() }
+}
+
 function Ok($msg)   { Write-Host "[ ok ] $msg" -ForegroundColor Green }
 function Warn($msg) { Write-Host "[warn] $msg" -ForegroundColor Yellow }
 function Bad($msg)  { Write-Host "[FAIL] $msg" -ForegroundColor Red; $script:failed = $true }
@@ -53,6 +60,8 @@ function Import-VsEnvironment {
         $i = $l.IndexOf("=")
         if ($i -gt 0) { [Environment]::SetEnvironmentVariable($l.Substring(0, $i), $l.Substring($i + 1), "Process") }
     }
+    # Put the Clang that the checks found first, so the build uses it
+    if ($script:ClangDir) { $env:Path = $script:ClangDir + ";" + $env:Path }
     Ok "Visual Studio build environment loaded"
 }
 
@@ -127,7 +136,12 @@ else {
     $c = Get-ChildItem "$VsRoot\VC\Tools\Llvm\x64\bin\clang++.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($c) { $clangPath = $c.FullName }
 }
-if ($clangPath) { Ok ("Clang: " + (& $clangPath --version | Select-Object -First 1)) } else { Bad "Clang (C++ Clang Compiler for Windows) was not found" }
+if (-not $clangPath) {
+    $c = Get-ChildItem "$env:ProgramFiles\LLVM\bin\clang++.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($c) { $clangPath = $c.FullName }
+}
+$ClangDir = if ($clangPath) { Split-Path -Parent $clangPath } else { "" }
+if ($clangPath) { Ok ("Clang: " + (& $clangPath --version | Select-Object -First 1)) } else { Bad "Clang was not found (install 'C++ Clang Compiler for Windows' in Visual Studio, or LLVM from llvm.org)" }
 
 $drive = (Get-Item $PSScriptRoot).PSDrive
 $freeGB = [math]::Round($drive.Free / 1GB)
@@ -143,7 +157,7 @@ if (-not (Test-Path -LiteralPath $xex)) {
     Bad "default.xex was not found in '$GameDataRoot'"
 } else {
     $size = (Get-Item -LiteralPath $xex).Length
-    $hash = (Get-FileHash -LiteralPath $xex -Algorithm SHA256).Hash
+    $hash = Get-Sha256 $xex
     if ($hash -eq $ExpectedSha256) {
         Ok "default.xex matches the supported version (SHA-256 verified)"
     } else {
@@ -245,7 +259,7 @@ if (-not $failed) {
         }
 
         # A changed SDK or patch means a fresh build tree and freshly generated code.
-        $stamp = $SdkCommit + "|" + (Get-FileHash -LiteralPath $PatchFile -Algorithm SHA256).Hash
+        $stamp = $SdkCommit + "|" + (Get-Sha256 $PatchFile)
         $haveStamp = (Test-Path $StampFile) -and ((Get-Content $StampFile -Raw).Trim() -eq $stamp)
         if ($Rebuild -or -not $haveStamp) {
             if (Test-Path $BuildDir) { Remove-Item -LiteralPath $BuildDir -Recurse -Force }
