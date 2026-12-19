@@ -25,7 +25,7 @@ Tested on one PC:
 ## What you need
 
 - Your own copy of NHL 2K10 for Xbox 360 (Title ID 54540853, version 1), extracted so that `default.xex` and the game's other files sit in one folder. The supported `default.xex` is 26,718,208 bytes with the SHA-256 hash `1931ED5A4CDD2BB5A1F106122621EB58D978117AEC291FE1B531FBC3FADFAF73`. Other releases are not supported.
-- Visual Studio 2022 with "Desktop development with C++", "C++ Clang Compiler for Windows" and "C++ CMake tools for Windows"
+- Visual Studio 2022 (the free Build Tools are enough) with "Desktop development with C++", "C++ Clang Compiler for Windows" and "C++ CMake tools for Windows". Instead of the Clang component, LLVM from llvm.org installed to its default folder also works.
 - Git for Windows
 
 ## Setup
