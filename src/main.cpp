@@ -16,7 +16,7 @@ class Nhl2k10App : public rex::app::TitleApp {
   rex::Result<void> OnTitleLaunch(rex::kernel::TitleRuntime& title) override {
     auto& fs = title.GetFileSystem();
     if (!fs.FindLink("cache:")) {
-      fs.Link("cache:", "\Device\Harddisk0\Cache0");
+      fs.Link("cache:", "\\Device\\Harddisk0\\Cache0");
     }
     return TitleApp::OnTitleLaunch(title);
   }
