@@ -2,21 +2,35 @@
 
 ![NHL 2K10 Recompiled](docs/banner.png)
 
-A native Windows port of 2K Sports NHL 2K10 for the Xbox 360, made with static recompilation via the ReXGlue SDK.
+NHL 2K10 (Xbox 360, 2009) running natively on Windows. The game's PowerPC code is translated to C++ with the [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk) and built into a normal Windows program, on your PC and from your own copy of the game.
 
-> Unofficial fan project. Not affiliated with or endorsed by Take-Two Interactive, 2K Sports, Visual Concepts, Kush Games, the NHL or the NHLPA. All trademarks belong to their owners. This repository contains no game files and no game code. The banner image and screenshots use artwork and logos owned by their respective owners, for identification only. You need your own legally obtained copy of the game. Requests for or links to game files will be removed.
+> [!IMPORTANT]
+> This is a fan project with no connection to Take-Two Interactive, 2K Sports, Visual Concepts, Kush Games, the NHL or the NHLPA, and none of them endorse it. Trademarks are the property of their owners. Nothing from the game is included here: no game files and no game code. To play you need an Xbox 360 copy of NHL 2K10 that you own. Banner and screenshots show the owners' artwork and logos only to identify the game. Issues that ask for or link to game files get deleted.
 
-> **Work in progress.** Setup has been tested on the developer's PC, including from a fresh copy of this repository, but nobody else has tried it yet. Expect rough edges.
+> [!WARNING]
+> Early release. Setup and the game have been tested on one PC, including a build from a fresh clone of this repository. Nobody else has tried it yet.
 
-## What this is
+## Just want to play?
 
-This repository holds the pieces that make the ReXGlue SDK work with NHL 2K10: the project file for the recompiler, a small launcher program and an optional SDK patch for a PS3-like picture. The game itself is translated on your own computer from your own copy.
+1. Extract your NHL 2K10 disc image so that `default.xex` sits in a folder with the other game files.
+2. Download `NHL2K10-Recompiled-Setup.exe` from [Releases](https://github.com/Tatarflava/NHL2K10-Recompiled/releases), pick that folder, click Install.
+3. Wait for the build (10 to 30 minutes), then click Play.
 
-The recompiler understands NHL 2K10 without any function fixes: the project file lists none.
+Details, requirements and the manual route are under [Installing](#installing).
+
+## Features
+
+- **No function fixes needed.** ReXGlue v0.15.0 translates the whole game without a single hand-written function boundary or jump table entry. The project file `nhl2k10_manifest.toml` lists none.
+- **Xbox 360 look or PS3 look.** By default the picture matches the Xbox 360, including the game's own gamma table. An optional SDK patch replaces that table with a curve fitted to screenshots of the PS3 version (true black, slightly brighter mid tones). See [Picture modes](#picture-modes).
+- **Long-run tested.** Franchise mode ran six full simulated seasons (2009-10 to 2014-15) with playoffs, draft, contracts and free agency, into the seventh, in one session. Memory use stayed flat at about 1 GB.
+- Quick Game with replays, the 2K Nav menu, sound, music and commentary.
+- Keyboard or Xbox controller.
+- Render scale up to 4K, borderless full screen or a window.
+- The desktop shortcut gets the game's icon, read from your own `default.xex`.
 
 ## Screenshots
 
-Taken from the running port at 1920x1080 (see "Higher resolution" below).
+From the running port at 1920x1080.
 
 ![Title screen](docs/screenshots/01-title-screen.png)
 
@@ -24,128 +38,147 @@ Taken from the running port at 1920x1080 (see "Higher resolution" below).
 
 ![In game](docs/screenshots/03-in-game.png)
 
-## Status
+## Known issues
 
-Works (tested on one PC):
-- Boots, menus, the 2K Nav menu
-- Quick Game: complete matches, including replays
-- Franchise mode: six complete simulated seasons in one session (2009-10 to 2014-15) with playoffs, draft, contracts and free agency, into the seventh, from a build made by `setup.bat` on a fresh copy of this repository; memory use stayed flat at about 1 GB
-- Sound, music and commentary
-- Keyboard and Xbox controller
-- The game's own icon on the desktop shortcut
+- Tested on one PC only. Please report how it runs on yours, good or bad.
+- Online modes, achievements and 2K Share downloads are untested.
+- On first start Windows may ask whether the game may use public and private networks. It does not need network access; Cancel is fine.
 
-Known issues and things to know:
-- Only tested on one PC so far. Reports from other PCs, good or bad, are welcome (see "Reporting problems and test results").
-- The bright sparkles on the ice and the slightly grey blacks are how the Xbox 360 version looks, not errors of the port. The PS3 look (see below) gives true black.
-- Online modes, achievements and the 2K Share downloads have not been tested.
-- The first time the game starts, Windows may ask whether to allow it on public and private networks. The game does not need network access, so you can click Cancel.
+## FAQ
 
-## Minimum PC
+**The blacks look slightly grey and the ice sparkles. Is that a bug?**
+No. The Xbox 360 version looks like this: the game ships its own gamma table with lifted shadows, and the sparkles are part of the ice shader. We compared the port with the Xenia emulator, with recordings of real Xbox 360 hardware and with the PS3 version. If you prefer deep blacks, use the PS3 look.
 
-So far it has been tested on one PC only:
+**Why the Xbox 360 version and not the PS3 version?**
+The ReXGlue SDK translates Xbox 360 programs (PowerPC code in an XEX file). The PS3 version uses a different processor setup and is not supported.
 
-- CPU: AMD Ryzen 7 7800X3D (8 cores)
-- Graphics: AMD Radeon RX 7900 XTX
-- RAM: 64 GB
-- Windows 11, 64-bit
+**Does it change my game files?**
+No. Setup only reads from your game folder.
 
-This is a fast PC, so these are not real minimum requirements. You need Windows 10 or 11 (64-bit) and a graphics card that supports Direct3D 12. Building the game uses a lot of memory: setup runs fewer compile jobs on PCs with less RAM, which makes it slower but keeps it working. If you try it on a lower-end PC, please open an issue and say how it went.
+**Where are my saves?**
+In `dist\user` inside the install folder. Back it up before trying new builds.
 
-## What you need
+## Requirements
 
-- Windows 10 or 11, 64-bit, and a graphics card that supports Direct3D 12
-- About 15 GB of free disk space for the setup (the finished project folder is about 3 GB), plus room for your extracted game files
-- An internet connection for the first setup (it downloads the ReXGlue SDK and its libraries)
-- Your own copy of NHL 2K10 for Xbox 360 (Title ID 54540853, version 1), extracted so that `default.xex` and the game's other files sit in one folder. Extract your game's disc image with a tool such as Xbox Image Browser. The supported `default.xex` is 26,718,208 bytes with the SHA-256 hash `1931ED5A4CDD2BB5A1F106122621EB58D978117AEC291FE1B531FBC3FADFAF73`. Other releases are not supported, and setup warns you if yours is different.
-- Visual Studio 2022 (Community or the free Build Tools) with these parts ticked in the Visual Studio Installer: "Desktop development with C++", "C++ Clang Compiler for Windows" and "C++ CMake tools for Windows". Instead of the Clang part, LLVM from llvm.org installed to its default folder also works.
+- Windows 10 or 11, 64-bit, and a graphics card with Direct3D 12
+- About 15 GB free for the build (the finished folder is about 3 GB), plus your extracted game
+- Internet for the first setup (it downloads the ReXGlue SDK and its libraries)
+- NHL 2K10 for Xbox 360 (Title ID 54540853, version 1), extracted with a tool such as Xbox Image Browser. Supported is the `default.xex` with 26,718,208 bytes and SHA-256 `1931ED5A4CDD2BB5A1F106122621EB58D978117AEC291FE1B531FBC3FADFAF73`. Setup warns you if yours differs; other releases are not supported.
+- Visual Studio 2022 (Community or the free Build Tools) with "Desktop development with C++", "C++ Clang Compiler for Windows" and "C++ CMake tools for Windows". LLVM from llvm.org in its default folder can replace the Clang part.
 - Git for Windows
 
-## Setup
+The only PC tested so far: Ryzen 7 7800X3D, Radeon RX 7900 XTX, 64 GB RAM, Windows 11. That is a fast PC, so this is no minimum. Compiling needs a lot of memory; setup starts fewer compile jobs on PCs with less RAM, which is slower but works. Reports from weaker PCs are very welcome.
 
-### Easy install (setup program)
+## Installing
 
-1. Download `NHL2K10-Recompiled-Setup.exe` from the [Releases page](https://github.com/Tatarflava/NHL2K10-Recompiled/releases).
-2. Run it. Windows may show "Windows protected your PC" because the program is not code-signed. Click "More info", then "Run anyway". You can check your download against the SHA-256 fingerprint in the release notes. On Windows 11, Smart App Control may block it outright; if you would rather keep Smart App Control on, use the manual install below.
-3. Click "Browse..." next to "Your game folder" and choose the folder that contains `default.xex`. Keep the suggested install folder or choose another short path. Then click "Install".
-4. Wait. If Git or Visual Studio 2022 are missing, the program installs them with Windows' package installer (Windows asks for permission), then downloads the project and builds the game. Allow 10 to 30 minutes, plus the downloads and any Visual Studio install.
-5. When it says it is done, click "Play", or use the "NHL 2K10 Recompiled" shortcut on your desktop. Tick "Use the PS3 look" before clicking Play to start with the PS3 look.
+### Setup program
 
-If your antivirus flags the setup program: a new, unsigned program that starts PowerShell, Git and Windows' package installer can be flagged by machine-learning detections (NHL 2K8 Recompiled's setup program, which this one is based on, was). Its complete source code is in the `installer` folder of this repository, and `installer\build-installer.ps1` builds it with the C# compiler that comes with Windows. If you would rather not run it, use the manual install below, which does not use the setup program at all.
+1. Get `NHL2K10-Recompiled-Setup.exe` from the [Releases page](https://github.com/Tatarflava/NHL2K10-Recompiled/releases). Compare its SHA-256 with the one in the release notes if you like.
+2. Start it. The program is not code-signed, so Windows SmartScreen may warn: "More info", then "Run anyway". Smart App Control on Windows 11 can block it completely; in that case use the manual route below.
+3. Choose your game folder (the one with `default.xex`) and a short install folder, then Install.
+4. Missing Git or Visual Studio 2022 are installed through winget (Windows asks for permission). Then the project is downloaded and built. Allow 10 to 30 minutes plus downloads.
+5. Click Play or use the desktop shortcut "NHL 2K10 Recompiled". "Use the PS3 look" starts with the PS3 look.
 
-To remove it, use Settings, Apps, "NHL 2K10 Recompiled" (or the "Uninstall" button in the setup program). Uninstalling never touches your game files. It asks whether to delete your saves or move them to your Documents folder.
+Some antivirus programs distrust new unsigned installers that start PowerShell, Git and winget. The full source is in [`installer`](installer); `installer\build-installer.ps1` builds it with the C# compiler included in Windows. The manual route does not use it at all.
 
-The setup program has been tested on the developer's PC with Git and Visual Studio already installed. The automatic installation of Git and Visual Studio comes from NHL 2K8 Recompiled's setup program, where it worked for an outside tester, but it has not been tested with this project yet.
+Tested here with Git and Visual Studio already present. The automatic installation of both has not been tested with this project yet.
 
-### Manual install
+### Manual (from source)
 
-1. Install the tools listed above.
-2. Download this project into a short folder path (long paths can break the build). Open a command prompt and run:
+1. Install the tools from [Requirements](#requirements).
+2. Clone into a short path (long paths can break the build):
 
         git clone https://github.com/Tatarflava/NHL2K10-Recompiled.git C:\NHL2K10
 
-3. Open the `C:\NHL2K10` folder and double-click `setup.bat`. When it asks, type the path to your extracted game folder (the folder that contains `default.xex`) and press Enter. Or start it from a command prompt with the folder: `setup.bat -GameDataRoot "D:\path\to\your\extracted\game"`.
-4. Wait. Setup checks your tools and game files, downloads the ReXGlue SDK v0.15.0 with its libraries, applies the patch from `patches\`, translates `default.xex` into C++ code, builds everything and creates a desktop shortcut. On the developer's PC the first run took 6 to 7 minutes, including the downloads. Slower PCs or connections will take longer, possibly 30 minutes or more.
-5. Start the game with the "NHL 2K10 Recompiled" shortcut on your desktop, or run `dist\Launch NHL 2K10.bat`. `dist\Launch NHL 2K10 (PS3 look).bat` starts it with the PS3 look.
+3. Run `setup.bat` in that folder and enter your game folder when asked, or pass it directly: `setup.bat -GameDataRoot "D:\path\to\your\extracted\game"`.
+4. Setup checks tools and game files, fetches ReXGlue SDK v0.15.0, applies `patches\ps3_look.patch`, builds the SDK, generates C++ from your `default.xex`, compiles it and creates the shortcut. First run here: 6 to 7 minutes including downloads; slower PCs may need 30 minutes or more.
+5. Start with the shortcut, `dist\Launch NHL 2K10.bat` or `dist\Launch NHL 2K10 (PS3 look).bat`.
 
-Notes:
+Setup options: `-Rebuild` (everything from scratch), `-ValidateOnly` (checks only), `-NoShortcut`, `-Jobs N` (parallel compile jobs, default depends on RAM). The game folder is remembered. If a step fails, setup says why; fix it and run `setup.bat` again, finished steps are skipped. Logs: `.local\logs`.
 
-- If setup stops, it prints what went wrong. Fix the problem and run `setup.bat` again; finished steps are skipped. Detailed logs are in `.local\logs`.
-- Setup remembers the game folder, so later runs need no arguments.
-- Options: `-Rebuild` builds everything again from scratch, `-ValidateOnly` only runs the checks, `-NoShortcut` skips the desktop shortcut, `-Jobs N` sets the number of parallel compile jobs (default: based on your RAM).
-- The game's icon is read from your own copy of the game (your `default.xex`) during setup. The icon is not part of this repository.
-- Setup never changes your game folder. It creates a folder named `assets` inside the project that is a link to your game folder, not a copy, and only reads from it. Before deleting the project folder by hand, open a command prompt in it and run `rmdir assets`, so your game files are not touched.
-- Saves are stored in `dist\user` inside the project folder. Back this folder up before trying new builds.
+Setup links your game folder into the project as `assets` (a link, not a copy). If you delete the project folder by hand, run `rmdir assets` in it first so the link is removed and your game files stay untouched.
 
-### Updating
+### Updating and uninstalling
 
-Run `NHL2K10-Recompiled-Setup.exe` again and choose the same install folder: it downloads the latest version of the project and rebuilds the game. With a manual install, run `git pull` in the project folder, then `setup.bat`. Your saves in `dist\user` are not touched.
+Update: run the setup program again with the same install folder, or `git pull` and `setup.bat` for a manual install. Saves in `dist\user` are kept.
 
-## Picture: Xbox 360 look and PS3 look
+Uninstall: Settings, Apps, "NHL 2K10 Recompiled", or "Uninstall" in the setup program. Your game files are never touched; you choose whether saves are deleted or moved to Documents.
 
-By default the game looks as it does on the Xbox 360, including the game's own gamma table with slightly lifted blacks. Setup applies `patches/ps3_look.patch` to the SDK, which adds the setting `gpu.d3d12.ps3_look`. It replaces that table with a curve fitted to the PS3 version: true black and slightly brighter mid tones. Switch it on with `dist\Launch NHL 2K10 (PS3 look).bat`, with `--gpu.d3d12.ps3_look=true` on the command line, or in the settings file `nhl2k10.toml` next to `nhl2k10.exe` in the `dist` folder (create it if it is missing):
+## Settings
+
+### Picture modes
+
+![Xbox 360 look and PS3 look, same screen](docs/screenshots/picture-modes.png)
+
+| Mode | Blacks | Start with |
+|---|---|---|
+| Xbox 360 look (default) | as on the 360, slightly lifted | `dist\Launch NHL 2K10.bat` |
+| PS3 look | true black, mid tones a bit brighter | `dist\Launch NHL 2K10 (PS3 look).bat` or `--gpu.d3d12.ps3_look=true` |
+
+The PS3 look is the setting `gpu.d3d12.ps3_look` added by `patches/ps3_look.patch`. To keep it on, put this in `dist\nhl2k10.toml` (create the file if needed):
 
 ```toml
 [gpu.d3d12]
 ps3_look = true
 ```
 
-It can also be switched while the game runs in the F4 settings overlay.
+It can also be toggled in the F4 overlay while playing.
 
-## Higher resolution
+### Resolution and window
 
-The game renders at 720p by default. To render at a higher resolution, close the game, right-click the "NHL 2K10 Recompiled" shortcut, choose Properties, and add ` --resolution_scale_x=2 --resolution_scale_y=2` to the end of the Target box (2 gives 1440p, 3 gives 4K). This needs a stronger graphics card. The screenshots above were taken this way.
+The game renders at 720p. For more, add ` --resolution_scale_x=2 --resolution_scale_y=2` to the Target box in the shortcut's Properties (2 = 1440p, 3 = 4K; needs a stronger graphics card). The screenshots above use this.
 
-The game starts in a borderless full-screen window. For a normal window, add ` --fullscreen=false --window_width=1920 --window_height=1080` (or any other size).
+Default is a borderless full-screen window. For a normal window add ` --fullscreen=false --window_width=1920 --window_height=1080`.
+
+## Controls
+
+The launcher turns keyboard mode on (`--mnk_mode=true`). An Xbox controller works as well.
+
+| Controller | Keyboard |
+|---|---|
+| Start | Enter |
+| A / B / X / Y | Space / Backspace / L / P |
+| Left stick (skating) | W A S D |
+| Right stick (pro stick) | Arrow keys |
+| Left / right trigger | Q / E |
+| Settings overlay | F4 |
+
+## How it works
+
+```
+your default.xex ──► ReXGlue codegen ──► generated C++ ──► clang build ──► nhl2k10.exe
+                       (nhl2k10_manifest.toml)              (+ src/, SDK runtime)
+```
+
+| Path | Content |
+|---|---|
+| `nhl2k10_manifest.toml` | Project file for the recompiler (no function fixes) |
+| `src/` | Launcher and hooks |
+| `patches/ps3_look.patch` | Optional PS3-look setting for the SDK's Direct3D 12 output |
+| `scripts/setup.ps1`, `setup.bat` | Checks, SDK download and patch, code generation, build, shortcut |
+| `installer/` | Source of the setup program |
+| `.github/ISSUE_TEMPLATE/` | Forms for bug and test reports |
+
+Generated code, the SDK and anything from the game stay on your PC and are never part of this repository.
 
 ## Reporting problems and test results
 
-Found a bug, or hit a problem during setup? Please [open an issue](https://github.com/Tatarflava/NHL2K10-Recompiled/issues/new/choose). Test reports are just as welcome as bug reports, including "it worked": this project has only been tested on one PC, so every report helps. Useful things to include are your Windows version, your CPU, graphics card and RAM, whether setup finished, and the last lines of the logs. The setup program's log is `%TEMP%\NHL2K10-Setup.log`, and the setup steps log to `.local\logs` inside the project folder.
+[Open an issue](https://github.com/Tatarflava/NHL2K10-Recompiled/issues/new/choose) for bugs, setup problems, or simply "it works on my PC". Helpful: Windows version, CPU, graphics card, RAM, whether setup finished, and the end of the logs (`%TEMP%\NHL2K10-Setup.log` for the setup program, `.local\logs` in the project folder for the setup steps). Do not post or link game files.
 
-Please do not post or link game files. Requests for game files will be removed.
+## AI usage disclosure
 
-## Controls (keyboard)
-
-Keyboard mode is on in the launcher (`--mnk_mode=true`). Defaults:
-- Start: Enter
-- A: Space  B: Backspace  X: L  Y: P
-- Left stick (skate): W A S D   Right stick (pro stick): arrow keys
-- Triggers: Q / E
-- F4 shows the settings overlay
-
-An Xbox controller also works.
-
-## How this was made
-
-This project was developed with Claude Code, an AI coding tool by Anthropic, working on the project owner's PC. Claude wrote the analysis tools, code and patches; the project owner tested on the game, compared it with the PS3 and Xbox 360 versions, and made all decisions. It has been tested on one PC. The code has not been reviewed by anyone else.
+The code, patches, scripts and analysis tools in this repository were written by Claude Code (Anthropic), running on the project owner's PC. The project owner played and tested the builds, compared them against the PS3 version and Xbox 360 references, and decided what goes in. Nobody else has reviewed the code so far.
 
 ## Credits
 
-- 2K Sports, Visual Concepts and Kush Games for the original game
-- The ReXGlue SDK by Tom Clay and contributors
-- The Xenia project (Ben Vanik and contributors), whose work the SDK's graphics code builds on
-- NHL 2K8 Recompiled by anishchandra24, whose project showed the way for this one; the setup program in `installer` is based on its setup program (GPL-3.0)
-- Claude (Anthropic): AI coding tool used to write code, patches and diagnostics (see "How this was made")
+| Who | For |
+|---|---|
+| 2K Sports, Visual Concepts, Kush Games | The original game |
+| Tom Clay and contributors | ReXGlue SDK |
+| Ben Vanik and the Xenia contributors | Xenia, on which the SDK's graphics code builds |
+| anishchandra24, [NHL 2K8 Recompiled](https://github.com/anishchandra24/NHL2K8-Recompiled) | The first NHL 2K port on ReXGlue; the setup program and parts of the setup script are based on that project (GPL-3.0) |
+| Claude Code (Anthropic) | Code, patches and diagnostics (see AI usage disclosure) |
 
 ## License
 
-The files in this repository are released under the GNU General Public License v3.0 (see LICENSE). The license covers only what this project is entitled to license. It grants no rights to the game's files, or to anything generated from them on your own computer. The banner image and the screenshots show artwork and logos owned by their respective owners and are not covered by this license. The SDK patch modifies code from the ReXGlue SDK and Xenia, which keep their own BSD licenses (see THIRD_PARTY_NOTICES.md).
+GNU General Public License v3.0, see [LICENSE](LICENSE). It covers only what this project may license: no rights to the game's files or to anything generated from them on your PC. Banner and screenshots show artwork and logos of their owners and are excluded. The SDK patch changes code from the ReXGlue SDK and Xenia, which keep their BSD licenses (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).

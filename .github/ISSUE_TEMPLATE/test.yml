@@ -1,0 +1,47 @@
+name: Test report
+description: Tell us how the port runs on your PC, including "it just works"
+title: "Test report: "
+labels: ["test report"]
+body:
+  - type: markdown
+    attributes:
+      value: "So far the port has been tested on one PC. Every report helps. No game files or links to them, please."
+  - type: input
+    id: pc
+    attributes:
+      label: Your PC
+      placeholder: "Windows 10, i5-8400, GTX 1060 6 GB (driver 566.36), 16 GB"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options:
+        - Setup program, Git and Visual Studio were already there
+        - Setup program, it installed Git and/or Visual Studio
+        - setup.bat (manual)
+    validations:
+      required: true
+  - type: checkboxes
+    id: tried
+    attributes:
+      label: What did you try?
+      options:
+        - label: Quick Game
+        - label: Franchise mode
+        - label: Xbox controller
+        - label: Keyboard
+        - label: PS3 look
+        - label: Higher resolution (--resolution_scale_x/_y)
+  - type: textarea
+    id: result
+    attributes:
+      label: How did it go?
+      description: "Setup time, did the game start, frame rate, how far you got in franchise mode, anything odd."
+    validations:
+      required: true
+  - type: textarea
+    id: readme
+    attributes:
+      label: Was anything in the README unclear or missing?

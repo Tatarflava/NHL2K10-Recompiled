@@ -1,0 +1,51 @@
+name: Problem
+description: Setup stopped, the game crashed, or something looks or sounds wrong
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "No game files or links to them, please. Such issues are deleted."
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did it go wrong?
+      options:
+        - Setup program (NHL2K10-Recompiled-Setup.exe)
+        - setup.bat / manual install
+        - Starting the game
+        - Menus
+        - Quick Game
+        - Franchise or season mode
+        - Picture or sound
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to get there
+      description: "Mode, teams, menu path, setup options. Does it happen every time?"
+  - type: input
+    id: pc
+    attributes:
+      label: Your PC
+      placeholder: "Windows 11, Ryzen 5 5600, RTX 3060 (driver 566.36), 16 GB"
+    validations:
+      required: true
+  - type: dropdown
+    id: look
+    attributes:
+      label: Picture mode
+      options: ["Xbox 360 look (default)", "PS3 look", "Not relevant"]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: 'Last 30 lines or the files: %TEMP%\NHL2K10-Setup.log (setup program) and .local\logs in the project folder (setup steps).'
+      render: text

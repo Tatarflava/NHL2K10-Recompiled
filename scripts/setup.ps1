@@ -1,4 +1,6 @@
 # NHL 2K10 Recompiled - setup script: checks, SDK download and patch, code generation, build.
+# Structure and parts of the checks follow scripts/setup.ps1 of NHL 2K8 Recompiled by anishchandra24
+# (https://github.com/anishchandra24/NHL2K8-Recompiled, GPL-3.0).
 # Usage: setup.bat -GameDataRoot "D:\path\to\extracted\game"
 #        (or powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 -GameDataRoot ...)
 param(
