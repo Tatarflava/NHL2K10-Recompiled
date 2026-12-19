@@ -40,6 +40,8 @@ Options: `-Rebuild` builds everything again from scratch, `-ValidateOnly` only r
 
 Setup never changes your game folder. It links it into the project as `assets` and only reads from it. Logs are in `.local\logs`.
 
+The first time the game starts, Windows may ask whether to allow it on public and private networks. The game does not need network access, so you can click Cancel.
+
 Controls: an Xbox controller works. On the keyboard: Enter = Start, Space = A, Backspace = B, L = X, P = Y, WASD = move, arrow keys = pro stick, Q/E = triggers. F4 opens the settings overlay.
 
 ## Picture: Xbox 360 look and PS3 look
