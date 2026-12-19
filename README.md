@@ -47,7 +47,7 @@ From the running port at 1920x1080.
 ## FAQ
 
 **The blacks look slightly grey and the ice sparkles. Is that a bug?**
-No. The Xbox 360 version looks like this: the game ships its own gamma table with lifted shadows, and the sparkles are part of the ice shader. We compared the port with the Xenia emulator, with recordings of real Xbox 360 hardware and with the PS3 version. If you prefer deep blacks, use the PS3 look.
+No. The Xbox 360 version looks like this: the game ships its own gamma table with lifted shadows, and the sparkles are part of the ice shader. We compared the port with the Xenia emulator, with recordings of real Xbox 360 hardware and with the PS3 version. If you prefer deep blacks, use the PS3 look. Measurements and details: [docs/PICTURE.md](docs/PICTURE.md).
 
 **Why the Xbox 360 version and not the PS3 version?**
 The ReXGlue SDK translates Xbox 360 programs (PowerPC code in an XEX file). The PS3 version uses a different processor setup and is not supported.
@@ -123,6 +123,8 @@ ps3_look = true
 ```
 
 It can also be toggled in the F4 overlay while playing.
+
+How the curve was made and why the default stays at the 360 look: [docs/PICTURE.md](docs/PICTURE.md).
 
 ### Resolution and window
 
