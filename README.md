@@ -42,7 +42,7 @@ Controls: an Xbox controller works. On the keyboard: Enter = Start, Space = A, B
 
 ## Picture: Xbox 360 look and PS3 look
 
-By default the game looks as it does on the Xbox 360, including the game's own gamma table with slightly lifted blacks. Setup applies `patches/ps3_look.patch` to the SDK, which adds the setting `gpu.d3d12.ps3_look`: it replaces that table with a curve fitted to the PS3 version: true black and slightly brighter mid tones. Switch it on with `--gpu.d3d12.ps3_look=true` on the command line, or in `nhl2k10.toml`:
+By default the game looks as it does on the Xbox 360, including the game's own gamma table with slightly lifted blacks. Setup applies `patches/ps3_look.patch` to the SDK, which adds the setting `gpu.d3d12.ps3_look`. It replaces that table with a curve fitted to the PS3 version: true black and slightly brighter mid tones. Switch it on with `--gpu.d3d12.ps3_look=true` on the command line, or in `nhl2k10.toml`:
 
 ```toml
 [gpu.d3d12]
