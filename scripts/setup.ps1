@@ -306,13 +306,37 @@ if (-not $failed) {
         Set-Content -Path (Join-Path $DistDir "Launch NHL 2K10 (PS3 look).bat") -Value $bat2 -Encoding ascii
         Ok ("game built: dist\nhl2k10.exe ({0:N1} MB) and {1} DLLs" -f ((Get-Item (Join-Path $DistDir "nhl2k10.exe")).Length / 1MB), $dlls.Count)
 
+        # The game's own icon, read from default.xex by the SDK's rexglue tool (wrapped as a PNG icon file)
+        $distIco = Join-Path $DistDir "nhl2k10.ico"
+        if (-not (Test-Path $distIco)) {
+            try {
+                $iconTool = Get-ChildItem (Join-Path $SdkDir "out\win-amd64\RelWithDebInfo") -Filter "rexglue*.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+                $iconWork = Join-Path $LocalDir "icon-extract"
+                New-Item -ItemType Directory -Force $iconWork | Out-Null
+                $iconXex = (Get-Item -LiteralPath (Join-Path $AssetsDir "default.xex")).FullName
+                $null = & $iconTool.FullName init achievements $iconXex $iconWork 2>&1
+                $png = Join-Path $iconWork "icons\title.png"
+                $pb = [IO.File]::ReadAllBytes($png)
+                $pw = ([int]$pb[16] -shl 24) -bor ([int]$pb[17] -shl 16) -bor ([int]$pb[18] -shl 8) -bor [int]$pb[19]
+                $ph = ([int]$pb[20] -shl 24) -bor ([int]$pb[21] -shl 16) -bor ([int]$pb[22] -shl 8) -bor [int]$pb[23]
+                $ms = New-Object IO.MemoryStream
+                $bw = New-Object IO.BinaryWriter($ms)
+                $bw.Write([uint16]0); $bw.Write([uint16]1); $bw.Write([uint16]1)
+                $bw.Write([byte]($pw % 256)); $bw.Write([byte]($ph % 256)); $bw.Write([byte]0); $bw.Write([byte]0)
+                $bw.Write([uint16]1); $bw.Write([uint16]32); $bw.Write([uint32]$pb.Length); $bw.Write([uint32]22)
+                $bw.Write($pb); $bw.Flush()
+                [IO.File]::WriteAllBytes($distIco, $ms.ToArray())
+                Ok "saved the game's icon (read from default.xex)"
+            } catch { Warn "Could not read the icon from default.xex; the shortcut uses the default icon" }
+        }
+
         if (-not $NoShortcut) {
             $lnk = Join-Path ([Environment]::GetFolderPath("Desktop")) "NHL 2K10 Recompiled.lnk"
             $ws = New-Object -ComObject WScript.Shell
             $sc = $ws.CreateShortcut($lnk)
             $sc.TargetPath = Join-Path $DistDir "Launch NHL 2K10.bat"
             $sc.WorkingDirectory = $DistDir
-            $sc.IconLocation = (Join-Path $DistDir "nhl2k10.exe") + ",0"
+            $sc.IconLocation = if (Test-Path $distIco) { $distIco + ",0" } else { (Join-Path $DistDir "nhl2k10.exe") + ",0" }
             $sc.Save()
             Ok "desktop shortcut created"
         }
