@@ -1,0 +1,10 @@
+[project]
+name = "nhl2k10"
+sdk_version = "0.15.0"
+game_root = "assets"
+hook_sources = ["src"]
+
+[entrypoint]
+file_path = "assets/default.xex"
+out_directory_path = "generated/default"
+includes = []

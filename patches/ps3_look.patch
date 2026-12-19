@@ -1,0 +1,68 @@
+diff --git a/src/gpu/xenos/d3d12/command_processor.cpp b/src/gpu/xenos/d3d12/command_processor.cpp
+index 73cab1f..182a90b 100644
+--- a/src/gpu/xenos/d3d12/command_processor.cpp
++++ b/src/gpu/xenos/d3d12/command_processor.cpp
+@@ -1945,6 +1945,14 @@ void D3D12CommandProcessor::IssueSwap([[maybe_unused]] u32 frontbuffer_ptr, u32
+ 
+         context.SetIs8bpc(!use_pwl_gamma_ramp && !use_fxaa);
+ 
++        // NHL 2K10 Recompiled: upload the ramp again when the PS3 look is switched on or off.
++        const bool ps3_look = GetD3D12Settings().ps3_look.Get();
++        static bool ps3_look_previous = false;
++        if (ps3_look != ps3_look_previous) {
++          ps3_look_previous = ps3_look;
++          gamma_ramp_256_entry_table_up_to_date_ = false;
++        }
++
+         // The frame closes after this, so the ramp is written at most once per frame.
+         if (!(use_pwl_gamma_ramp ? gamma_ramp_pwl_up_to_date_
+                                  : gamma_ramp_256_entry_table_up_to_date_)) {
+@@ -1970,6 +1978,33 @@ void D3D12CommandProcessor::IssueSwap([[maybe_unused]] u32 frontbuffer_ptr, u32
+                         use_pwl_gamma_ramp ? static_cast<const void*>(GetGammaRampPWLRGB())
+                                            : static_cast<const void*>(GetGammaRamp256EntryTable()),
+                         gamma_ramp_size_bytes);
++            // NHL 2K10 Recompiled: the PS3 look ignores the game's 360 ramp (black at 33/1023,
++            // lifted shadows) like the PS3 version does. The curve was fitted against PS3
++            // screenshots: black stays 0, values 1-9 get the PS3 toe, mid tones +2 fading to 0
++            // at white.
++            if (!use_pwl_gamma_ramp && ps3_look) {
++              static const f32 kPs3Toe[10] = {0.0f, 5.0f, 6.0f, 7.0f, 8.0f,
++                                              8.5f, 9.0f, 9.5f, 10.0f, 10.5f};
++              auto gamma_ramp_upload = reinterpret_cast<xenos::reg::DC_LUT_30_COLOR*>(
++                  gamma_ramp_upload_buffer_mapping_ + gamma_ramp_upload_offset_bytes);
++              f32 previous = 0.0f;
++              for (u32 i = 0; i < 256; ++i) {
++                f32 out = static_cast<f32>(i);
++                if (i != 0) {
++                  out += 2.0f * (1.0f - static_cast<f32>(i) / 255.0f);
++                  if (i < 10) {
++                    out = std::max(out, kPs3Toe[i]);
++                  }
++                  out = std::max(out, previous);
++                }
++                previous = out;
++                u32 v = std::min(u32(1023), static_cast<u32>(out * 1023.0f / 255.0f + 0.5f));
++                gamma_ramp_upload[i].value = 0;
++                gamma_ramp_upload[i].color_10_red = v;
++                gamma_ramp_upload[i].color_10_green = v;
++                gamma_ramp_upload[i].color_10_blue = v;
++              }
++            }
+           }
+           PushTransitionBarrier(gamma_ramp_buffer_.Get(), gamma_ramp_buffer_state_,
+                                 D3D12_RESOURCE_STATE_COPY_DEST);
+diff --git a/src/gpu/xenos/host/d3d12/d3d12_settings.h b/src/gpu/xenos/host/d3d12/d3d12_settings.h
+index 2a5c419..1018e7c 100644
+--- a/src/gpu/xenos/host/d3d12/d3d12_settings.h
++++ b/src/gpu/xenos/host/d3d12/d3d12_settings.h
+@@ -60,6 +60,10 @@ class D3D12Settings : public SettingOwner {
+   REX_SETTING(i32, queue_priority, 1,
+               "Graphics command queue priority, 0 for normal, 1 for high, 2 for realtime",
+               Range{0, 2});
++  // NHL 2K10 Recompiled: optional PS3 look for the output gamma ramp.
++  REX_SETTING(bool, ps3_look, false,
++              "NHL 2K10: replace the game's Xbox 360 gamma ramp with a PS3-like curve "
++              "(true black, slightly brighter mid tones)");
+ };
+ 
+ }  // namespace rex::gpu::d3d12
