@@ -29,7 +29,7 @@ Taken from the running port at 1920x1080 (see "Higher resolution" below).
 Works (tested on one PC):
 - Boots, menus, the 2K Nav menu
 - Quick Game: complete matches, including replays
-- Franchise mode: two complete seasons with playoffs, draft, contracts, free agency and the start of the third season, from a build made by `setup.bat` on a fresh copy of this repository
+- Franchise mode: six complete simulated seasons in one session (2009-10 to 2014-15) with playoffs, draft, contracts and free agency, into the seventh, from a build made by `setup.bat` on a fresh copy of this repository; memory use stayed flat at about 1 GB
 - Sound, music and commentary
 - Keyboard and Xbox controller
 - The game's own icon on the desktop shortcut
