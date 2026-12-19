@@ -6,6 +6,8 @@ A native Windows port of 2K Sports NHL 2K10 for the Xbox 360, made with static r
 
 > **Work in progress.** Setup works on the developer's PC and has been tested from a fresh copy of this repository, but nobody else has tried it yet. Expect rough edges.
 
+![Quick Game, Pittsburgh at Detroit, running natively on Windows](docs/screenshot-gameplay.jpg)
+
 ## What this is
 
 This repository holds the pieces that make the ReXGlue SDK work with NHL 2K10: the project file for the recompiler, a small launcher program and an optional SDK patch for a PS3-like picture. The game itself is translated on your own computer from your own copy.
