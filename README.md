@@ -167,19 +167,28 @@ Generated code, the SDK and anything from the game stay on your PC and are never
 
 [Open an issue](https://github.com/Tatarflava/NHL2K10-Recompiled/issues/new/choose) for bugs, setup problems, or simply "it works on my PC". Helpful: Windows version, CPU, graphics card, RAM, whether setup finished, and the end of the logs (`%TEMP%\NHL2K10-Setup.log` for the setup program, `.local\logs` in the project folder for the setup steps). Do not post or link game files.
 
-## AI usage disclosure
+## Development and AI usage
 
-The code, patches, scripts and analysis tools in this repository were written by Claude Code (Anthropic), running on the project owner's PC. The project owner played and tested the builds, compared them against the PS3 version and Xbox 360 references, and decided what goes in. Nobody else has reviewed the code so far.
+NHL 2K10 Recompiled is a project by Tatarflava, who started it, chose the approach and the tools, and directed the work from the first build to this release:
+
+- **Ideas and direction:** porting NHL 2K10 with ReXGlue, and many of the ideas for tracking down problems, such as logging what the game reads and writes, tracing which game functions get called, recording controller input to work out the 2K Nav menu, and listening through the game's audio.
+- **Testing:** every build was played and checked on the game, from the first boot to six simulated franchise seasons in a row.
+- **Comparison work:** screen-by-screen comparisons with the PS3 version and the Xbox 360 (Xenia and recordings of real hardware) separated the original game's behaviour from errors of the port and led to the PS3 look.
+- **Knowledge base:** a project knowledge base, built up alongside the port, carried every finding about the game and the port from one working session to the next.
+- **Decisions:** what goes into the release and what stays out.
+
+Code, patches and analysis tools were written with Claude Code (Anthropic) as the coding tool, based on these ideas and test results. Nobody else has reviewed the code so far.
 
 ## Credits
 
 | Who | For |
 |---|---|
+| Tatarflava | Project, analysis ideas, testing, comparison work, decisions |
 | 2K Sports, Visual Concepts, Kush Games | The original game |
 | Tom Clay and contributors | ReXGlue SDK |
 | Ben Vanik and the Xenia contributors | Xenia, on which the SDK's graphics code builds |
 | anishchandra24, [NHL 2K8 Recompiled](https://github.com/anishchandra24/NHL2K8-Recompiled) | The first NHL 2K port on ReXGlue; the setup program and parts of the setup script are based on that project (GPL-3.0) |
-| Claude Code (Anthropic) | Code, patches and diagnostics (see AI usage disclosure) |
+| Claude Code (Anthropic) | Coding tool for code, patches and diagnostics (see Development and AI usage) |
 
 ## License
 
