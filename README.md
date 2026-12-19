@@ -119,7 +119,7 @@ The game starts in a borderless full-screen window. For a normal window, add ` -
 
 ## Reporting problems and test results
 
-Found a bug, or hit a problem during setup? Please [open an issue](https://github.com/Tatarflava/NHL2K10-Recompiled/issues/new/choose). Test reports are just as welcome as bug reports, including "it worked": this project has only been tested on one PC, so every report helps. Useful things to include are your Windows version, your CPU, graphics card and RAM, whether setup finished, and the last lines of the logs in `.local\logs` inside the project folder.
+Found a bug, or hit a problem during setup? Please [open an issue](https://github.com/Tatarflava/NHL2K10-Recompiled/issues/new/choose). Test reports are just as welcome as bug reports, including "it worked": this project has only been tested on one PC, so every report helps. Useful things to include are your Windows version, your CPU, graphics card and RAM, whether setup finished, and the last lines of the logs. The setup program's log is `%TEMP%\NHL2K10-Setup.log`, and the setup steps log to `.local\logs` inside the project folder.
 
 Please do not post or link game files. Requests for game files will be removed.
 
