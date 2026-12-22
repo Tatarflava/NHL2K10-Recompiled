@@ -1,0 +1,28 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "NHL 2K10",
+  "wikidata": "Q6954036",
+  "system": "Xbox 360",
+  "type": "recomp",
+  "original": {
+    "serial": "54540853",
+    "sha1": "85f71415294c7abd9464a7ca49519b93c97aebad"
+  },
+  "project": "NHL 2K10 Recompiled",
+  "status": "playable",
+  "targets": [
+    "Windows"
+  ],
+  "toolchain": "ReXGlue",
+  "approach": "Static recompilation with the ReXGlue SDK, built on the user's PC from their own copy",
+  "maintainers": [
+    {
+      "name": "Tatarflava",
+      "link": "https://github.com/Tatarflava"
+    }
+  ],
+  "help": [
+    "Test reports from other PCs, good or bad"
+  ],
+  "notes": "Early release. Quick Game and Franchise work; six full simulated seasons ran in one session. Optional PS3 look for the picture. Tested on one PC so far, online modes untested. The sha1 is that of default.xex. No game files included. Code written with Claude Code (AI), directed and tested by Tatarflava."
+}
