@@ -64,7 +64,8 @@ In `dist\user` inside the install folder. Back it up before trying new builds.
 - About 15 GB free for the build (the finished folder is about 3 GB), plus your extracted game
 - Internet for the first setup (it downloads the ReXGlue SDK and its libraries)
 - NHL 2K10 for Xbox 360 (Title ID 54540853, version 1), extracted with a tool such as Xbox Image Browser. Supported is the `default.xex` with 26,718,208 bytes and SHA-256 `1931ED5A4CDD2BB5A1F106122621EB58D978117AEC291FE1B531FBC3FADFAF73`. Setup warns you if yours differs; other releases are not supported.
-- Visual Studio 2022 (Community or the free Build Tools) with "Desktop development with C++", "C++ Clang Compiler for Windows" and "C++ CMake tools for Windows". LLVM from llvm.org in its default folder can replace the Clang part.
+- Visual Studio 2022 (Community or the free Build Tools) with "Desktop development with C++" and "C++ CMake tools for Windows"
+- LLVM 22 or newer in its default folder (`winget install --id LLVM.LLVM -e`). The Clang that Visual Studio 2022 offers is version 19, which is too old for the SDK.
 - Git for Windows
 
 The only PC tested so far: Ryzen 7 7800X3D, Radeon RX 7900 XTX, 64 GB RAM, Windows 11. That is a fast PC, so this is no minimum. Compiling needs a lot of memory; setup starts fewer compile jobs on PCs with less RAM, which is slower but works. Reports from weaker PCs are very welcome.
@@ -76,7 +77,7 @@ The only PC tested so far: Ryzen 7 7800X3D, Radeon RX 7900 XTX, 64 GB RAM, Windo
 1. Get `NHL2K10-Recompiled-Setup.exe` from the [Releases page](https://github.com/Tatarflava/NHL2K10-Recompiled/releases). Compare its SHA-256 with the one in the release notes if you like.
 2. Start it. The program is not code-signed, so Windows SmartScreen may warn: "More info", then "Run anyway". Smart App Control on Windows 11 can block it completely; in that case use the manual route below.
 3. Choose your game folder (the one with `default.xex`) and a short install folder, then Install.
-4. Missing Git or Visual Studio 2022 are installed through winget (Windows asks for permission). Then the project is downloaded and built. Allow 10 to 30 minutes plus downloads.
+4. Missing Git, LLVM or Visual Studio 2022 are installed through winget (Windows asks for permission). Then the project is downloaded and built. Allow 10 to 30 minutes plus downloads.
 5. Click Play or use the desktop shortcut "NHL 2K10 Recompiled". "Use the PS3 look" starts with the PS3 look.
 
 Some antivirus programs distrust new unsigned installers that start PowerShell, Git and winget. The full source is in [`installer`](installer); `installer\build-installer.ps1` builds it with the C# compiler included in Windows. The manual route does not use it at all.

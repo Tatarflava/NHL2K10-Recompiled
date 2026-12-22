@@ -43,12 +43,12 @@ namespace Nhl2k10Setup
 
     class SetupForm : Form
     {
-        const string WizardVersion = "0.1";
+        const string WizardVersion = "0.1.1";
         const string DefaultDir = "C:\\NHL2K10";
         public static string RepoUrl = "https://github.com/Tatarflava/NHL2K10-Recompiled.git";
         const string VsWorkload = "Microsoft.VisualStudio.Workload.NativeDesktop";
-        const string VsClang = "Microsoft.VisualStudio.Component.VC.Llvm.Clang";
         const string VsCmake = "Microsoft.VisualStudio.Component.VC.CMake.Project";
+        const int MinClang = 22;
         const int BannerHeight = 140;
 
         TextBox gameBox;
@@ -365,6 +365,7 @@ namespace Nhl2k10Setup
             {
                 Log("Setup started " + DateTime.Now);
                 string git = EnsureGit();
+                EnsureClang();
                 EnsureVisualStudio();
                 CloneOrPull(git, dir);
                 RunSetup(git, dir, game);
@@ -471,7 +472,7 @@ namespace Nhl2k10Setup
         }
 
         // Visual Studio 2022 (Community, Professional, Enterprise or Build Tools). With requireParts, only one
-        // that has CMake and either its Clang part or LLVM in its default folder counts.
+        // that has the CMake part counts.
         static string FindVs(bool requireParts)
         {
             string vswhere = Vswhere();
@@ -479,10 +480,6 @@ namespace Nhl2k10Setup
             string args = "-latest -products * -version [17.0,18.0) ";
             if (requireParts)
             {
-                string withClang = FirstLine(RunAndRead(vswhere, args + "-requires " + VsClang + " " + VsCmake + " -property installationPath"));
-                if (withClang != null) return withClang;
-                string llvm = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "LLVM\\bin\\clang-cl.exe");
-                if (!File.Exists(llvm)) return null;
                 return FirstLine(RunAndRead(vswhere, args + "-requires " + VsCmake + " -property installationPath"));
             }
             return FirstLine(RunAndRead(vswhere, args + "-property installationPath"));
@@ -507,6 +504,44 @@ namespace Nhl2k10Setup
             return git;
         }
 
+        // The SDK needs Clang 22 or newer. The Clang part of Visual Studio 2022 is older (19), so LLVM's own
+        // Clang is used. scripts\setup.ps1 looks in the same places.
+        static string FindClang()
+        {
+            string dirs = Environment.GetEnvironmentVariable("PATH") + ";" +
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "LLVM\\bin");
+            foreach (string d in dirs.Split(';'))
+            {
+                if (d.Trim().Length == 0) continue;
+                try
+                {
+                    string c = Path.Combine(d.Trim().Trim('"'), "clang++.exe");
+                    if (!File.Exists(c)) continue;
+                    System.Text.RegularExpressions.Match m = System.Text.RegularExpressions.Regex.Match(RunAndRead(c, "--version"), "clang version (\\d+)");
+                    if (m.Success && int.Parse(m.Groups[1].Value) >= MinClang) return c;
+                }
+                catch (Exception) { }
+            }
+            return null;
+        }
+
+        void EnsureClang()
+        {
+            string clang = FindClang();
+            if (clang != null)
+            {
+                Log("Clang " + MinClang + " or newer: found (" + clang + ")");
+                return;
+            }
+            Log("Clang " + MinClang + " or newer was not found. Installing LLVM with winget...");
+            Log("Windows may ask for permission (the shield prompt). Click Yes.");
+            SetStatus("Installing LLVM (the compiler)...");
+            RunWinget("install --id LLVM.LLVM -e --source winget --accept-source-agreements --accept-package-agreements");
+            if (FindClang() == null)
+                throw new Exception("LLVM could not be installed automatically. Install the newest LLVM for Windows (win64) from https://github.com/llvm/llvm-project/releases into its default folder and run this setup again.");
+            Log("LLVM installed.");
+        }
+
         void EnsureVisualStudio()
         {
             string vs = FindVs(true);
@@ -524,13 +559,13 @@ namespace Nhl2k10Setup
                     if (File.Exists(installer)) Process.Start(installer);
                 }
                 catch (Exception) { }
-                throw new Exception("In the Visual Studio Installer (it should have opened), click Modify, tick \"Desktop development with C++\", \"C++ Clang Compiler for Windows\" and \"C++ CMake tools for Windows\", finish the installation, then run this setup again.");
+                throw new Exception("In the Visual Studio Installer (it should have opened), click Modify, tick \"Desktop development with C++\" and \"C++ CMake tools for Windows\", finish the installation, then run this setup again.");
             }
             Log("Visual Studio 2022 was not found. Installing Visual Studio 2022 Community with the parts this project needs.");
             Log("This downloads several GB and can take 20 to 60 minutes. Windows will ask for permission - click Yes. A restart may be needed afterwards.");
             SetStatus("Installing Visual Studio (this takes a while)...");
             string args = "install --id Microsoft.VisualStudio.2022.Community -e --source winget --accept-source-agreements --accept-package-agreements " +
-                "--override \"--passive --norestart --wait --add " + VsWorkload + " --add " + VsClang + " --add " + VsCmake + " --includeRecommended\"";
+                "--override \"--passive --norestart --wait --add " + VsWorkload + " --add " + VsCmake + " --includeRecommended\"";
             RunWinget(args);
             if (FindVs(true) == null)
                 throw new Exception("Visual Studio does not look fully installed yet. If Windows asked for a restart, restart the PC and run this setup again. Otherwise install Visual Studio 2022 Community by hand (the README lists the parts to tick).");

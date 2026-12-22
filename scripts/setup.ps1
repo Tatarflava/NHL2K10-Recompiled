@@ -109,11 +109,11 @@ if ($RepoRoot.Length -gt 45) { Warn "This folder path is long ($($RepoRoot.Lengt
 $git = Get-Command git -ErrorAction SilentlyContinue
 if ($git) { Ok ("Git: " + (& git --version)) } else { Bad "Git was not found (install Git for Windows)" }
 
-# Visual Studio 2022 (any edition) with the C++ Clang tools
+# Visual Studio 2022 (any edition)
 $VsRoot = "C:\NoVisualStudioFound"
 $vswhereExe = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
 if (Test-Path $vswhereExe) {
-    $vsPath = & $vswhereExe -latest -products * -version "[17.0,18.0)" -requires Microsoft.VisualStudio.Component.VC.Llvm.Clang -property installationPath | Select-Object -First 1
+    $vsPath = & $vswhereExe -latest -products * -version "[17.0,18.0)" -requires Microsoft.VisualStudio.Component.VC.CMake.Project -property installationPath | Select-Object -First 1
     if (-not $vsPath) { $vsPath = & $vswhereExe -latest -products * -version "[17.0,18.0)" -property installationPath | Select-Object -First 1 }
     if ($vsPath) { $VsRoot = ([string]$vsPath).Trim() }
 }
@@ -131,19 +131,31 @@ if ($cmake) {
     if ($okver) { Ok $line } else { Bad "$line - CMake 3.25 or newer is required" }
 } else { Bad "CMake was not found (install the C++ CMake tools for Visual Studio)" }
 
-$clangPath = $null
-$clang = Get-Command clang++ -ErrorAction SilentlyContinue
-if ($clang) { $clangPath = $clang.Source }
-else {
-    $c = Get-ChildItem "$VsRoot\VC\Tools\Llvm\x64\bin\clang++.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($c) { $clangPath = $c.FullName }
+# The SDK needs Clang 22 or newer on Windows. The Clang that comes with Visual Studio 2022 is older (19),
+# so every place is checked for its version and the first one that is new enough is used.
+$MinClang = 22
+$ClangDir = ""
+$oldClang = ""
+$candidates = @()
+$candidates += @(Get-Command clang++ -All -ErrorAction SilentlyContinue | ForEach-Object { $_.Source })
+$candidates += "$env:ProgramFiles\LLVM\bin\clang++.exe"
+$candidates += "$VsRoot\VC\Tools\Llvm\x64\bin\clang++.exe"
+foreach ($c in $candidates) {
+    if (-not $c -or -not (Test-Path -LiteralPath $c)) { continue }
+    $line = [string](& $c --version | Select-Object -First 1)
+    $ver = [regex]::Match($line, 'clang version (\d+)')
+    if ($ver.Success -and [int]$ver.Groups[1].Value -ge $MinClang) {
+        $ClangDir = Split-Path -Parent $c
+        Ok "Clang: $line"
+        break
+    }
+    if (-not $oldClang) { $oldClang = "$line in $(Split-Path -Parent $c)" }
 }
-if (-not $clangPath) {
-    $c = Get-ChildItem "$env:ProgramFiles\LLVM\bin\clang++.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($c) { $clangPath = $c.FullName }
+if (-not $ClangDir) {
+    $how = "Install LLVM with this command, then run setup again: winget install --id LLVM.LLVM -e"
+    if ($oldClang) { Bad "Clang $MinClang or newer is required, but only an older one was found ($oldClang). $how" }
+    else { Bad "Clang $MinClang or newer was not found. $how" }
 }
-$ClangDir = if ($clangPath) { Split-Path -Parent $clangPath } else { "" }
-if ($clangPath) { Ok ("Clang: " + (& $clangPath --version | Select-Object -First 1)) } else { Bad "Clang was not found (install 'C++ Clang Compiler for Windows' in Visual Studio, or LLVM from llvm.org)" }
 
 $drive = (Get-Item $PSScriptRoot).PSDrive
 $freeGB = [math]::Round($drive.Free / 1GB)
