@@ -8,7 +8,7 @@ NHL 2K10 (Xbox 360, 2009) running natively on Windows. The game's PowerPC code i
 > This is a fan project with no connection to Take-Two Interactive, 2K Sports, Visual Concepts, Kush Games, the NHL or the NHLPA, and none of them endorse it. Trademarks are the property of their owners. Nothing from the game is included here: no game files and no game code. To play you need an Xbox 360 copy of NHL 2K10 that you own. Banner and screenshots show the owners' artwork and logos only to identify the game. Issues that ask for or link to game files get deleted.
 
 > [!WARNING]
-> Early release. Setup and the game have been tested on one PC, including a build from a fresh clone of this repository. Nobody else has tried it yet.
+> Early release. Setup and the game have been tested on two PCs, one of them without any of the build tools installed before. There are no reports from other users yet.
 
 ## Just want to play?
 
@@ -40,7 +40,7 @@ From the running port at 1920x1080.
 
 ## Known issues
 
-- Tested on one PC only. Please report how it runs on yours, good or bad.
+- Tested on two PCs only, both with AMD processors and graphics cards. Please report how it runs on yours, good or bad.
 - Online modes, achievements and 2K Share downloads are untested.
 - On first start Windows may ask whether the game may use public and private networks. It does not need network access; Cancel is fine.
 
@@ -69,7 +69,7 @@ In `dist\user` inside the install folder. Back it up before trying new builds.
 - Git for Windows
 - Python 3 is used if present; otherwise setup downloads a portable copy into the project folder
 
-The only PC tested so far: Ryzen 7 7800X3D, Radeon RX 7900 XTX, 64 GB RAM, Windows 11. That is a fast PC, so this is no minimum. Compiling needs a lot of memory; setup starts fewer compile jobs on PCs with less RAM, which is slower but works. Reports from weaker PCs are very welcome.
+Tested so far, both on Windows 11: Ryzen 7 7800X3D, Radeon RX 7900 XTX, 64 GB RAM and Ryzen 7 5800X, Radeon RX 6750 XT, 32 GB RAM (Quick Game at 60 FPS in 1080p). Both are fast PCs, so this is no minimum. Compiling needs a lot of memory; setup starts fewer compile jobs on PCs with less RAM, which is slower but works. Reports from weaker PCs are very welcome.
 
 ## Installing
 
@@ -83,7 +83,7 @@ The only PC tested so far: Ryzen 7 7800X3D, Radeon RX 7900 XTX, 64 GB RAM, Windo
 
 Some antivirus programs distrust new unsigned installers that start PowerShell, Git and winget. The full source is in [`installer`](installer); `installer\build-installer.ps1` builds it with the C# compiler included in Windows. The manual route does not use it at all.
 
-Tested here with Git and Visual Studio already present. The automatic installation of both has not been tested with this project yet.
+Tested with all tools already present, and on a PC that had none of them: installing Git, LLVM and Visual Studio took about 15 minutes there, download and build about 9.
 
 ### Manual (from source)
 

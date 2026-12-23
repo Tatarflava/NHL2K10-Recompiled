@@ -5,7 +5,7 @@ labels: ["test report"]
 body:
   - type: markdown
     attributes:
-      value: "So far the port has been tested on one PC. Every report helps. No game files or links to them, please."
+      value: "So far the port has been tested on two PCs. Every report helps. No game files or links to them, please."
   - type: input
     id: pc
     attributes:
