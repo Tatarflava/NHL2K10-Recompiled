@@ -67,6 +67,7 @@ In `dist\user` inside the install folder. Back it up before trying new builds.
 - Visual Studio 2022 (Community or the free Build Tools) with "Desktop development with C++" and "C++ CMake tools for Windows"
 - LLVM 22 or newer in its default folder (`winget install --id LLVM.LLVM -e`). The Clang that Visual Studio 2022 offers is version 19, which is too old for the SDK.
 - Git for Windows
+- Python 3 is used if present; otherwise setup downloads a portable copy into the project folder
 
 The only PC tested so far: Ryzen 7 7800X3D, Radeon RX 7900 XTX, 64 GB RAM, Windows 11. That is a fast PC, so this is no minimum. Compiling needs a lot of memory; setup starts fewer compile jobs on PCs with less RAM, which is slower but works. Reports from weaker PCs are very welcome.
 

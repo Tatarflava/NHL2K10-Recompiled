@@ -28,6 +28,8 @@ $StampFile = Join-Path $LocalDir "sdk.stamp"
 $PatchFile = Join-Path $RepoRoot "patches\ps3_look.patch"
 $PatchMarker = "ps3_look"
 $PatchTarget = "src\gpu\xenos\d3d12\command_processor.cpp"
+$PythonUrl    = "https://www.python.org/ftp/python/3.13.13/python-3.13.13-embed-amd64.zip"
+$PythonSha256 = "8766A8775746235E23CF5AEE5027AB1060BB981D93110577ADCF3508AA0CBD55"
 $failed = $false
 $sw = [Diagnostics.Stopwatch]::StartNew()
 
@@ -65,6 +67,33 @@ function Import-VsEnvironment {
     # Put the Clang that the checks found first, so the build uses it
     if ($script:ClangDir) { $env:Path = $script:ClangDir + ";" + $env:Path }
     Ok "Visual Studio build environment loaded"
+}
+
+# One of the SDK's libraries (glslang) needs Python 3 to write a small version header. An installed Python is
+# used if it works; otherwise the portable one from python.org is put into .local (nothing gets installed).
+# The entries in WindowsApps are skipped: without the Store version they only open the Microsoft Store.
+function Get-Python {
+    foreach ($c in @(Get-Command python, python3 -All -ErrorAction SilentlyContinue | ForEach-Object { $_.Source })) {
+        if (-not $c -or $c -like "*\WindowsApps\*") { continue }
+        $v = ""
+        try { $v = [string](& $c -c "import sys; print(sys.version_info[0])") } catch { }
+        if ($v.Trim() -eq "3") { Ok "Python: $c"; return $c }
+    }
+    $dir = Join-Path $LocalDir "python"
+    $exe = Join-Path $dir "python.exe"
+    if (-not (Test-Path $exe)) {
+        Write-Host "Python 3 was not found. Downloading the portable version from python.org (11 MB)..."
+        $zip = Join-Path $LocalDir "python.zip"
+        [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        (New-Object Net.WebClient).DownloadFile($PythonUrl, $zip)
+        if ((Get-Sha256 $zip) -ne $PythonSha256) { Remove-Item $zip; throw "The Python download is damaged (wrong SHA-256). Run setup again." }
+        if (Test-Path $dir) { Remove-Item -LiteralPath $dir -Recurse -Force }
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        [IO.Compression.ZipFile]::ExtractToDirectory($zip, $dir)
+        Remove-Item $zip
+    }
+    Ok "Python: $exe (portable)"
+    return $exe
 }
 
 # Runs a program, logs its output to .local\logs, and prints a progress line every 30 seconds.
@@ -281,7 +310,8 @@ if (-not $failed) {
         }
 
         $sdkPath = $SdkDir.Replace('\', '/')
-        $cfgArgs = @("--preset", "win-amd64", ("-DREXSDK_DIR=" + $sdkPath),
+        $python = (Get-Python).Replace('\', '/')
+        $cfgArgs = @("--preset", "win-amd64", ("-DREXSDK_DIR=" + $sdkPath), ("-DPYTHON_EXECUTABLE=" + $python),
                      "-DREXGLUE_BUILD_TESTS=OFF", "-DREXGLUE_ENABLE_FIDELITYFX=OFF", "-DREXGLUE_ENABLE_SANITIZERS=OFF",
                      "-DREXGLUE_ENABLE_TRACY=ON", "-DREXGLUE_USE_D3D12=ON", "-DREXGLUE_USE_VULKAN=OFF")
         if ($Jobs -le 0) {
